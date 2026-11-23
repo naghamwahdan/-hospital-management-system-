@@ -1,0 +1,29 @@
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-background-color: #eef4f6;
+}
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-padding: 28px;
+}
+.page {
+    -fx-padding: 24px;
+}
+.heading {
+    -fx-text-fill: #173b46;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+.error {
+    -fx-text-fill: #ad2631;
+}
+.button {
+    -fx-padding: 7px 13px;
+    -fx-cursor: hand;
+}
+.button:default {
+    -fx-background-color: #146a71;
+    -fx-text-fill: white;
+}
