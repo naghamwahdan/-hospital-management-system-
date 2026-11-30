@@ -1,5 +1,6 @@
 package hospital.ui;
 
+import hospital.doctor.DoctorDashboard;
 import hospital.auth.AccountService;
 import hospital.auth.Permission;
 import hospital.auth.Session;
@@ -97,6 +98,10 @@ public final class Navigator {
 
     private Parent dashboard(UserAccount user) {
         // Member 2 replaces this body with the team's dashboard and keeps the same session.
+        if (Permission.READ_MEDICAL_RECORDS.allows(user.role())
+                && user.doctorId() != null) {
+            return new DoctorDashboard(this, user).create();
+        }
         Button users = new Button("Manage users");
         users.setOnAction(event -> showUsers());
         Button logout = new Button("Log out");
