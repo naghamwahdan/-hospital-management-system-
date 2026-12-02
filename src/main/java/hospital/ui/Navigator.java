@@ -17,7 +17,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import java.sql.SQLException;
 
 import static hospital.auth.Permission.MANAGE_USERS;
@@ -75,13 +74,50 @@ public final class Navigator {
     }
 
     public void showDashboard() {
-        showProtected(null, this::dashboard);
+        showProtected(null, user -> {
+            if (user.role() == hospital.auth.Role.RECEPTIONIST) {
+                return new ReceptionistDashboard(
+                        user.fullName(),
+                        this::showPatients,
+                        this::showAppointments,
+                        this::showLogin
+                );
+            }
+            return dashboard(user);
+        });
     }
 
     public void showUsers() {
         showProtected(MANAGE_USERS, user -> new UsersView(stage, accounts, this).create());
     }
 
+    public void showPatients() {
+        showProtected(Permission.READ_PATIENTS, user -> {
+            Button back = new Button("Back to Dashboard");
+            back.setOnAction(event -> showDashboard());
+            PatientsView patientsView = new PatientsView(session);
+            VBox page = new VBox(10, back, patientsView);
+            page.setFillWidth(true);
+            VBox.setVgrow(patientsView, javafx.scene.layout.Priority.ALWAYS);
+            return page;
+        });
+    }
+
+    public void showAppointments() {
+        showProtected(Permission.READ_APPOINTMENTS, user -> {
+            Button back = new Button("Back to Dashboard");
+            back.setOnAction(event -> showDashboard());
+            AppointmentsView appointmentsView =
+                    new AppointmentsView(session);
+            VBox page = new VBox(10, back, appointmentsView);
+            page.setFillWidth(true);
+            VBox.setVgrow(
+                    appointmentsView,
+                    javafx.scene.layout.Priority.ALWAYS
+            );
+            return page;
+        });
+    }
     public void showProtected(Permission permission, ProtectedView view) {
         try {
             UserAccount user = permission == null ? session.requireSignedIn() : session.require(permission);
@@ -95,7 +131,6 @@ public final class Navigator {
             alert(Alert.AlertType.ERROR, message(failure));
         }
     }
-
     private Parent dashboard(UserAccount user) {
         // Member 2 replaces this body with the team's dashboard and keeps the same session.
         if (Permission.READ_MEDICAL_RECORDS.allows(user.role())
@@ -104,17 +139,35 @@ public final class Navigator {
         }
         Button users = new Button("Manage users");
         users.setOnAction(event -> showUsers());
-        Button logout = new Button("Log out");
+        Button patients = new Button("Manage Patients");
+        patients.setOnAction(event -> showPatients());
+
+        Button appointments = new Button("Manage Appointments");
+        appointments.setOnAction(event -> showAppointments());
+
+        Button logout = new Button("Log Out");
         logout.setOnAction(event -> showLogin());
         HBox actions = new HBox(10);
         if (MANAGE_USERS.allows(user.role())) {
             actions.getChildren().add(users);
         }
+        if (Permission.READ_PATIENTS.allows(user.role())) {
+            actions.getChildren().add(patients);
+        }
+// الإضافة الجديدة للمواعيد
+        if (Permission.READ_APPOINTMENTS.allows(user.role())) {
+            actions.getChildren().add(appointments);
+        }
         actions.getChildren().add(logout);
-        VBox page = new VBox(12, heading("Welcome, " + user.fullName()),
-                new Label(user.role().toString()), actions);
+        VBox page = new VBox(
+                12,
+                heading("Welcome, " + user.fullName()),
+                new Label(user.role().toString()),
+                actions
+        );
         page.setAlignment(Pos.CENTER_LEFT);
         page.getStyleClass().add("page");
+
         return page;
     }
 
