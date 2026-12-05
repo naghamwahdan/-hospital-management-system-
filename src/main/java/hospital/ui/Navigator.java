@@ -11,7 +11,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -29,6 +32,7 @@ public final class Navigator {
     private final Session session;
     private final AccountService accounts;
     private final Scene scene;
+    private final BorderPane dashboardLayout = new BorderPane();
 
     public Navigator(Stage stage, Session session, AccountService accounts) {
         this.stage = stage;
@@ -42,6 +46,8 @@ public final class Navigator {
 
     public void showLogin() {
         session.logout();
+        dashboardLayout.setLeft(null);
+        dashboardLayout.setCenter(null);
         TextField username = new TextField();
         PasswordField password = new PasswordField();
         Label usernameLabel = new Label("Username");
@@ -73,53 +79,63 @@ public final class Navigator {
 
     public void showDashboard() {
         showProtected(null, user -> {
-            if (user.role() == hospital.auth.Role.RECEPTIONIST) {
-                return new ReceptionistDashboard(
-                        user.fullName(),
-                        this::showPatients,
-                        this::showAppointments,
-                        this::showLogin
-                );
-            }
-            return dashboard(user);
+            Label title = heading("Welcome, " + user.fullName());
+            title.setWrapText(true);
+
+            Label role = new Label(user.role().toString());
+            role.getStyleClass().add("dashboard-role");
+
+            VBox overview = new VBox(12, title, role);
+            overview.getStyleClass().add("dashboard-overview");
+            return overview;
         });
     }
 
     public void showUsers() {
-        showProtected(MANAGE_USERS, user -> new UsersView(stage, accounts, this).create());
+        showProtected(MANAGE_USERS, user ->
+                new UsersView(stage, accounts, this).create());
     }
 
     public void showPatients() {
-        showProtected(Permission.READ_PATIENTS, user -> {
-            Button back = new Button("Back to Dashboard");
-            back.setOnAction(event -> showDashboard());
-            PatientsView patientsView = new PatientsView(session);
-            VBox page = new VBox(10, back, patientsView);
-            page.setFillWidth(true);
-            VBox.setVgrow(patientsView, javafx.scene.layout.Priority.ALWAYS);
-            return page;
-        });
+        showProtected(Permission.READ_PATIENTS, user ->
+                new PatientsView(session));
     }
 
     public void showAppointments() {
-        showProtected(Permission.READ_APPOINTMENTS, user -> {
-            Button back = new Button("Back to Dashboard");
-            back.setOnAction(event -> showDashboard());
-            AppointmentsView appointmentsView =
-                    new AppointmentsView(session);
-            VBox page = new VBox(10, back, appointmentsView);
-            page.setFillWidth(true);
-            VBox.setVgrow(
-                    appointmentsView,
-                    javafx.scene.layout.Priority.ALWAYS
-            );
-            return page;
-        });
+        showProtected(Permission.READ_APPOINTMENTS, user ->
+                new AppointmentsView(session));
     }
+
     public void showProtected(Permission permission, ProtectedView view) {
         try {
-            UserAccount user = permission == null ? session.requireSignedIn() : session.require(permission);
-            scene.setRoot(view.create(user));
+            UserAccount user = permission == null
+                    ? session.requireSignedIn()
+                    : session.require(permission);
+
+            Parent content = view.create(user);
+
+            // Keep enough room for the existing toolbars in smaller windows.
+            if (content instanceof Region region) {
+                if (permission == Permission.READ_APPOINTMENTS) {
+                    region.setMinWidth(900);
+                } else if (permission != null) {
+                    region.setMinWidth(720);
+                }
+            }
+
+            ScrollPane workspace = new ScrollPane(content);
+            workspace.getStyleClass().add("dashboard-workspace");
+            workspace.setFitToWidth(true);
+            workspace.setFitToHeight(true);
+            workspace.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            workspace.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+            dashboardLayout.setLeft(sidebar(user, permission));
+            dashboardLayout.setCenter(workspace);
+
+            if (scene.getRoot() != dashboardLayout) {
+                scene.setRoot(dashboardLayout);
+            }
         } catch (SecurityException failure) {
             if (sessionEnded()) {
                 showLogin();
@@ -129,40 +145,67 @@ public final class Navigator {
             alert(Alert.AlertType.ERROR, message(failure));
         }
     }
-    private Parent dashboard(UserAccount user) {
-        Button users = new Button("Manage Users");
-        users.setOnAction(event -> showUsers());
-        Button patients = new Button("Manage Patients");
-        patients.setOnAction(event -> showPatients());
 
-        Button appointments = new Button("Manage Appointments");
-        appointments.setOnAction(event -> showAppointments());
+    private VBox sidebar(UserAccount user, Permission currentSection) {
+        Label brand = new Label("Hospital\nManagement");
+        brand.getStyleClass().add("sidebar-brand");
 
-        Button logout = new Button("Log Out");
-        logout.setOnAction(event -> showLogin());
-        HBox actions = new HBox(10);
-        if (MANAGE_USERS.allows(user.role())) {
-            actions.getChildren().add(users);
-        }
-        if (Permission.READ_PATIENTS.allows(user.role())) {
-            actions.getChildren().add(patients);
-        }
-// الإضافة الجديدة للمواعيد
-        if (Permission.READ_APPOINTMENTS.allows(user.role())) {
-            actions.getChildren().add(appointments);
-        }
-        actions.getChildren().add(logout);
-        VBox page = new VBox(
-                12,
-                heading("Welcome, " + user.fullName()),
-                new Label(user.role().toString()),
-                actions
+        Label role = new Label(user.role().toString());
+        role.getStyleClass().add("sidebar-role");
+
+        VBox menu = new VBox(8, brand, role);
+        menu.getStyleClass().add("dashboard-sidebar");
+        menu.setMinWidth(190);
+        menu.setPrefWidth(190);
+        menu.setMaxWidth(190);
+
+        menu.getChildren().add(
+                sidebarButton("Dashboard", currentSection == null, this::showDashboard)
         );
-        page.setAlignment(Pos.CENTER_LEFT);
-        page.getStyleClass().add("page");
 
-        return page;
+        if (MANAGE_USERS.allows(user.role())) {
+            menu.getChildren().add(sidebarButton(
+                    "Manage Users", currentSection == MANAGE_USERS, this::showUsers));
+        }
+
+        if (Permission.READ_PATIENTS.allows(user.role())) {
+            menu.getChildren().add(sidebarButton(
+                    "Manage Patients",
+                    currentSection == Permission.READ_PATIENTS,
+                    this::showPatients));
+        }
+
+        if (Permission.READ_APPOINTMENTS.allows(user.role())) {
+            menu.getChildren().add(sidebarButton(
+                    "Manage Appointments",
+                    currentSection == Permission.READ_APPOINTMENTS,
+                    this::showAppointments));
+        }
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Button logout = sidebarButton("Log Out", false, this::showLogin);
+        logout.getStyleClass().add("sidebar-logout");
+        menu.getChildren().addAll(spacer, logout);
+        return menu;
     }
+
+    private Button sidebarButton(String text, boolean selected, Runnable action) {
+        Button button = new Button(text);
+        button.getStyleClass().add("sidebar-button");
+        button.setAlignment(Pos.CENTER_LEFT);
+        button.setWrapText(true);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setOnAction(event -> action.run());
+
+        if (selected) {
+            button.getStyleClass().add("sidebar-selected");
+        }
+
+        return button;
+    }
+
 
     private boolean sessionEnded() {
         try {

@@ -1,29 +1,402 @@
-.root {
+/* 01 — Shared palette and window background */
+.root,
+.dialog-pane {
+    hospital-purple: #413074;
+    hospital-muted: #736FA1;
+    hospital-teal: #0FB7B8;
+    hospital-teal-dark: #087678;
+    hospital-paper: #F7F8FA;
+    hospital-lavender: #C5C3EC;
+    hospital-border: #DAD7EB;
+    hospital-ink: #26213F;
+    hospital-mint: #DDF7F5;
+    hospital-error: #A32142;
+
     -fx-font-family: "System";
     -fx-font-size: 14px;
-    -fx-background-color: #eef4f6;
+    -fx-accent: hospital-teal-dark;
+    -fx-focus-color: hospital-teal-dark;
+    -fx-faint-focus-color: #0fb7b82b;
 }
+
+.root {
+    -fx-background-color: linear-gradient(
+            to bottom right, #ECEAFB 0%, #F7F8FA 55%, #E3F7F5 100%
+    );
+}
+
+.label {
+    -fx-text-fill: hospital-ink;
+}
+
+/* 02 — Login and dashboard headings */
 .login-card {
     -fx-background-color: white;
-    -fx-background-radius: 12px;
-    -fx-padding: 28px;
+    -fx-background-radius: 22;
+    -fx-border-color: hospital-teal hospital-border hospital-border hospital-border;
+    -fx-border-width: 5 1 1 1;
+    -fx-border-radius: 22;
+    -fx-padding: 26;
+    -fx-effect: dropshadow(gaussian, #41307430, 28, 0.15, 0, 9);
 }
-.page {
-    -fx-padding: 24px;
-}
-.heading {
-    -fx-text-fill: #173b46;
-    -fx-font-size: 24px;
+
+.login-card > .label {
     -fx-font-weight: bold;
 }
-.error {
-    -fx-text-fill: #ad2631;
+
+.page {
+    -fx-padding: 24;
 }
+
+.heading {
+    -fx-text-fill: hospital-purple;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.login-card > .heading {
+    -fx-font-size: 24px;
+    -fx-wrap-text: true;
+    -fx-padding: 0 0 10 0;
+}
+
+.error,
+.login-card > .error {
+    -fx-text-fill: hospital-error;
+    -fx-font-weight: bold;
+}
+
+/* 03 — Buttons across the dashboard and management screens */
 .button {
-    -fx-padding: 7px 13px;
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9;
+    -fx-border-color: hospital-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-text-fill: hospital-purple;
+    -fx-font-weight: bold;
+    -fx-padding: 7 11;
     -fx-cursor: hand;
 }
+
+.button:hover {
+    -fx-background-color: hospital-mint;
+    -fx-border-color: hospital-teal-dark;
+}
+
+.button:pressed {
+    -fx-background-color: #B8EAE7;
+}
+
 .button:default {
-    -fx-background-color: #146a71;
+    -fx-background-color: hospital-purple;
+    -fx-border-color: hospital-purple;
     -fx-text-fill: white;
+}
+
+.button:default:hover {
+    -fx-background-color: hospital-teal-dark;
+    -fx-border-color: hospital-teal-dark;
+}
+
+.button:default:pressed {
+    -fx-background-color: #065D60;
+    -fx-border-color: #065D60;
+}
+
+.button:focused,
+.button:default:focused {
+    -fx-border-color: hospital-teal;
+    -fx-effect: dropshadow(gaussian, #0fb7b85c, 6, 0.35, 0, 0);
+}
+
+.button:disabled {
+    -fx-opacity: 0.48;
+    -fx-cursor: default;
+}
+
+.login-card > .button {
+    -fx-padding: 10 16;
+}
+
+/* 04 — Search, password fields, forms and filters */
+.text-field,
+.password-field,
+.text-area,
+.combo-box-base {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: hospital-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+}
+
+.text-field,
+.password-field,
+.text-area {
+    -fx-text-fill: hospital-ink;
+    -fx-prompt-text-fill: #645E84;
+    -fx-highlight-fill: hospital-teal-dark;
+    -fx-highlight-text-fill: white;
+}
+
+.text-field,
+.password-field {
+    -fx-padding: 7 10;
+}
+
+.text-field:hover,
+.password-field:hover,
+.text-area:hover,
+.combo-box-base:hover {
+    -fx-border-color: hospital-muted;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused,
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-border-color: hospital-teal-dark;
+    -fx-effect: dropshadow(gaussian, #0fb7b84d, 6, 0.25, 0, 0);
+}
+
+.text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 7;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: hospital-mint;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 7 7 0;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: hospital-purple;
+}
+
+.date-picker > .text-field {
+    -fx-border-color: transparent;
+    -fx-background-radius: 7 0 0 7;
+}
+
+.combo-box > .list-cell,
+.combo-box-popup .list-cell {
+    -fx-text-fill: hospital-ink;
+    -fx-padding: 6 8;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: white;
+    -fx-border-color: hospital-lavender;
+}
+
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: hospital-mint;
+}
+
+.combo-box-popup .list-cell:filled:selected,
+.combo-box-popup .list-cell:filled:selected:hover {
+    -fx-background-color: hospital-purple;
+    -fx-text-fill: white;
+}
+
+.date-picker-popup {
+    -fx-background-color: white;
+    -fx-border-color: hospital-lavender;
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #ECEAFB;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: hospital-mint;
+    -fx-text-fill: hospital-purple;
+}
+
+.date-picker-popup .day-cell.selected,
+.date-picker-popup .day-cell.selected:hover {
+    -fx-background-color: hospital-purple;
+    -fx-text-fill: white;
+}
+
+/* 05 — Users, patients and appointments tables */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 11;
+    -fx-border-color: hospital-border;
+    -fx-border-radius: 11;
+    -fx-padding: 1;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view:focused {
+    -fx-border-color: hospital-teal-dark;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: hospital-purple;
+    -fx-background-radius: 9 9 0 0;
+    -fx-padding: 2 4;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 38px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 6;
+}
+
+.table-view .column-header .arrow {
+    -fx-background-color: white;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: hospital-paper;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: white;
+}
+
+.table-view .table-row-cell:filled:hover {
+    -fx-background-color: hospital-mint;
+}
+
+.table-view .table-row-cell:filled:selected,
+.table-view .table-row-cell:filled:selected:hover {
+    -fx-background-color: hospital-lavender;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: hospital-ink;
+    -fx-padding: 6 10;
+}
+
+.table-view .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: hospital-purple;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: #645E84;
+    -fx-padding: 12;
+}
+
+/* 06 — Scrollbars and dialogs that load this stylesheet */
+.scroll-bar {
+    -fx-background-color: hospital-paper;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: hospital-lavender;
+    -fx-background-radius: 8;
+}
+
+.scroll-bar > .thumb:hover {
+    -fx-background-color: hospital-muted;
+}
+
+.dialog-pane {
+    -fx-background-color: hospital-paper;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: #ECEAFB;
+    -fx-border-color: transparent transparent hospital-border transparent;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: hospital-purple;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+/* Dashboard sidebar and workspace */
+.dashboard-sidebar {
+    -fx-background-color: linear-gradient(to bottom, #413074, #302457);
+    -fx-padding: 22 12 16 12;
+    -fx-border-color: transparent #736FA1 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.dashboard-sidebar > .sidebar-brand {
+    -fx-text-fill: #F7F8FA;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 6 4 6;
+}
+
+.dashboard-sidebar > .sidebar-role {
+    -fx-text-fill: #DED9FA;
+    -fx-font-size: 12px;
+    -fx-padding: 0 6 12 6;
+}
+
+.dashboard-sidebar > .sidebar-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-text-fill: #F7F8FA;
+    -fx-padding: 9 8;
+    -fx-min-height: 40;
+}
+
+.dashboard-sidebar > .sidebar-button:hover {
+    -fx-background-color: #62528C;
+    -fx-border-color: #8F83B4;
+}
+
+.dashboard-sidebar > .sidebar-button:pressed {
+    -fx-background-color: #736FA1;
+}
+
+.dashboard-sidebar > .sidebar-selected,
+.dashboard-sidebar > .sidebar-selected:hover {
+    -fx-background-color: #0FB7B8;
+    -fx-border-color: transparent;
+    -fx-text-fill: #19243A;
+}
+
+.dashboard-sidebar > .sidebar-button:focused {
+    -fx-border-color: #F7F8FA;
+}
+
+.dashboard-sidebar > .sidebar-logout {
+    -fx-border-color: #8F83B4;
+}
+
+.dashboard-workspace,
+.dashboard-workspace > .viewport {
+    -fx-background-color: #F7F8FA;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.dashboard-overview {
+    -fx-padding: 32;
+    -fx-background-color: linear-gradient(to bottom right, #ECEAFB, #F7F8FA, #DDF7F5);
+}
+
+.dashboard-overview > .dashboard-role {
+    -fx-background-color: #DDF7F5;
+    -fx-background-radius: 8;
+    -fx-text-fill: #145A60;
+    -fx-font-weight: bold;
+    -fx-padding: 6 10;
 }
