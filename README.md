@@ -1,102 +1,162 @@
-# Hospital Management System — الجزء الأول
+Hospital Management System
 
-مشروع SWER351/SWER005. هاد الجزء بيشتغل لحاله وبيحتوي على إعداد Maven وJavaFX وJDBC، تسجيل الدخول والخروج، إدارة حسابات المستخدمين، ربط حساب الطبيب، والتحقق المشترك من الصلاحيات. شاشة البداية بعد الدخول بتعرض الدور وزر الخروج وأداة إدارة الحسابات للأدمن. الشخص الثاني بكمل منها واجهة الفريق.
+Course project · SWER351 / SWER005
 
-## 1. أول الميت
+The Hospital Management System is a JavaFX desktop application for hospital administrators, receptionists, and doctors. It uses a shared relational database for user accounts, patients, appointments, doctors, departments, and medical records. Each role has a dashboard with shortcuts to the screens available to that role.
 
-1. اتفقوا على مشروع Maven واحد، JDK 21 واسم الـpackage الأساسي `hospital`. خلي ملفات الجزء الأول أساس المشروع، وبعدها كل شخص يكمل على branch خاص فيه.
-2. كل واحدة تستخدم قاعدة محلية فيها نفس الـschema. اسم القاعدة `HospitalDB`. رقم المنفذ الافتراضي 3306، وإذا عندكم MAMP أو منفذ مختلف عدلوه في رابط JDBC.
-3. شغّلي الـSQL والكود عندك أول، واعرضي تسجيل الدخول وإدارة حساب. بعدها شاركي الـZIP أو اعملوا commit لملفات المشروع الأساسية في الـrepo المتفق عليه من دون بيانات دخول محلية.
-4. اتفقوا إن `Users.DoctorID` هو الربط الوحيد بين حساب الطبيب وصفه في جدول `Doctor`. مثال الدكتور الأول في بيانات الدكتور `DoctorID = 1`، بينما رقم حسابه `UserID` بيتحدد عند الإنشاء.
+Team contributions
 
-## 2. استيراد قاعدة البيانات في Navicat
+Team member
 
-- لو `HospitalDB` لسا مش موجودة، افتحي اتصال MySQL/MariaDB في Navicat، افتحي New Query والصقي محتوى `sql/01_Hospital_Management_Database.sql` وشغّلي الملف كامل. بعده شغّلي `sql/02_Users_Doctor_Link.sql` مرة واحدة.
-- لو مستوردة ملف الدكتور من قبل، شغّلي `sql/02_Users_Doctor_Link.sql` فقط إذا العمود `DoctorID` غير موجود في `Users`. الملف الأصلي المرفق بمساقكم يبدأ بـ `DROP DATABASE`، فإعادة تشغيله بتمسح القاعدة. نسخة `01` الموجودة هون مخصصة لقاعدة جديدة وفيها نفس الجداول والبيانات التجريبية للمستشفى.
-- للتحقق شغّلي `SHOW CREATE TABLE HospitalDB.Users;`. لازم تشوفي `DoctorID` و`uq_users_doctor` و`fk_users_doctor`.
-- إذا حدا غير أسماء الجداول أو الأعمدة، وحّدوها مع ملفات الـSQL قبل الدمج. احتفظوا بنفس حالة الأحرف لتشتغل الاستعلامات على Linux.
+Contribution
 
-## 3. تشغيل المشروع على الماك
+Nagham Wahdan
 
-1. فكّي الـZIP وافتحي مجلد `Hospital-Part1` في IntelliJ عن طريق File → Open. اختاري JDK 21 للـProject ولـMaven. Maven بينزّل JavaFX والـJDBC driver وBCrypt. افتحي Terminal على المجلد اللي فيه `pom.xml`.
-2. تأكدي من `java -version` و`mvn -v`. إذا ظهر `mvn: command not found` وعندك Homebrew استخدمي `brew install maven`.
-3. الصقي الأوامر التالية. بدّلي `YOUR_DB_USERNAME` باسم مستخدم الاتصال اللي بتستعمليه في Navicat. إذا ما عنده كلمة مرور اضغطي Enter عند الطلب. هاي كلمة مرور خادم القاعدة، وكلمة مرور الأدمن للتطبيق بتختاريها بالخطوة اللي بعدها.
+Built the JavaFX and JDBC foundation, authentication, session and permission handling, user administration, and doctor account linking. Integrated the team modules into the shared dashboard and applied the medical theme.
 
-```bash
+Dima Sbieh
+
+Implemented patient and appointment management, including data access, service-layer validation, search, appointment status changes, and role-specific controls.
+
+Hala Jaber
+
+Implemented the doctor module, including the doctor’s appointment schedule, medical-record entry and editing, and patient history.
+
+Features and access
+
+Feature
+
+Administrator
+
+Receptionist
+
+Doctor
+
+User accounts
+
+Create accounts, assign roles, link doctor profiles, reset passwords, and activate or deactivate accounts
+
+—
+
+—
+
+Patients
+
+View, search, add, edit, delete
+
+View, search, add, edit
+
+View and search
+
+Appointments
+
+View, search, book, edit, change status, delete
+
+View, search, book, edit, change status
+
+View own schedule in My Appointments
+
+Doctors and departments
+
+Browse and search directories
+
+Browse and search directories
+
+—
+
+Medical records and patient history
+
+—
+
+—
+
+View own records and patient history; add and edit records for eligible appointments
+
+The table describes the screens exposed by the integrated dashboard. A doctor account must be linked to a doctor profile before it can sign in. The clinical module uses that profile to load the doctor's appointments and records. The database stores account passwords as BCrypt hashes.
+
+Technology and project structure
+
+Java 21 and JavaFX for the desktop interface and role-based navigation.
+
+Maven for dependency management, compilation, and launching the application.
+
+MariaDB or MySQL for relational storage, accessed through MariaDB Connector/J and JDBC.
+
+Path
+
+Responsibility
+
+src/main/java/hospital/auth
+
+Authentication, permissions, account administration, and administrator setup
+
+src/main/java/hospital/ui
+
+Navigation, dashboards, patient and appointment screens, and searchable directories
+
+src/main/java/hospital/dao, service, model
+
+Data access, business validation, and patient and appointment models
+
+src/main/java/hospital/doctor, medical
+
+Doctor schedule, medical-record forms and repositories, and patient history
+
+src/main/resources/hospital
+
+JavaFX stylesheet and sign-in image
+
+sql
+
+Schema, demonstration data, and doctor account migration
+
+Install and run
+
+Use JDK 21, Maven, and a running MariaDB or MySQL server. Run Maven commands from the project root containing pom.xml. Check mvn -v to confirm Maven is using JDK 21.
+
+1. Set up the database
+
+For a fresh database, run these scripts in order using Navicat or another SQL client:
+
+01_Hospital_Management_Database.sql creates HospitalDB, its tables, and demonstration data.
+
+02_Users_Doctor_Link.sql links Users.DoctorID to the Doctor table. This migration runs once.
+
+For an existing HospitalDB, confirm that its schema matches the project. Run the second script only if the doctor link has yet to be added. Use SHOW CREATE TABLE HospitalDB.Users; to inspect the column and its constraints.
+
+2. Set the connection variables
+
+In a Bash or Zsh terminal, replace YOUR_DB_USERNAME with the database account name. Update the host, port, or database name in the URL if your installation differs.
+
 export HOSPITAL_DB_URL='jdbc:mariadb://127.0.0.1:3306/HospitalDB'
 export HOSPITAL_DB_USER='YOUR_DB_USERNAME'
 printf 'Database password: '
 read -rs HOSPITAL_DB_PASSWORD
 printf '\n'
 export HOSPITAL_DB_PASSWORD
-```
 
-4. أنشئي أول أدمن **مرة واحدة لكل قاعدة**. الأمر بطلب كلمة مرور `admin` بدون ما يعرضها أو يحفظها في سطر الأوامر.
+The prompt takes the database account password. The administrator password for the application is set in the next step.
 
-```bash
+3. Create the first administrator
+
+Run the bootstrap command once for a fresh database, from the terminal. When prompted, choose an application password of at least 12 characters and at most 72 UTF-8 bytes. If your database already has an initialized administrator, use the existing account.
+
 mvn compile exec:java -Dexec.mainClass=hospital.auth.BootstrapAdmin
-```
 
-   لو كنت مستوردة SQL الأصلي، الأمر بيستبدل الـplaceholder المعروف لحساب `admin` النشط. لو في أدمن جاهز بكلمة فعلية، سجّلي بالحساب الحالي. حسابات `receptionist` و`doctor1` من النسخة الأصلية بتكون موجودة في القائمة. استخدمي **Reset password** لكل واحد و**Assign role** لاختيار سجل الطبيب بحساب `doctor1`. على قاعدة جديدة أنشئي الحسابين من زر **Create account**. الـBootstrap أداة إعداد محلية، استخدميها بحساب قاعدة البيانات المخصص للتطوير.
+4. Start JavaFX
 
-5. شغّلي من **نفس التيرمنال**:
-
-```bash
 mvn javafx:run
-```
 
-6. سجّلي باسم `admin` وكلمة المرور اللي كتبتيها. اختاري **Manage users**. من **Create account** أنشئي Receptionist وDoctor. اختاري الدكتور الفعلي من القائمة عند إنشاء حساب Doctor. كلمة المرور لازم تكون 12 حرف على الأقل و72 بايت UTF-8 بحد أقصى. الـJDBC URL اللي فوق بيستخدم MariaDB Connector/J، والـdriver بيشتغل مع MySQL أو MariaDB. إذا بتشغلي من Run Configuration في IntelliJ عرّفي نفس الثلاث متغيرات هناك.
+Sign in as admin using the password set during bootstrap. In Manage Users, create a receptionist account and a doctor account for the demonstration. Select an existing doctor profile when creating the doctor account.
 
-## 4. الربط مع الشخص الثاني
+To run in IntelliJ IDEA, open the folder containing pom.xml as a Maven project, select JDK 21, and create a Maven run configuration with the goal javafx:run. Add the same three connection variables to that configuration.
 
-- كمّلي القائمة الرئيسية داخل `Navigator.dashboard(UserAccount user)`، وخلي أزرار الوصول تستعمل نفس الـNavigator ونفس الـSession. خذي مرجع `session` من الحقل الموجود أصلاً أو مرريه لخدماتك عند إنشائها. خلي زر Users يستعمل `showUsers()` للأدمن فقط، وزر Logout يستعمل `showLogin()`. للتنسيق المشترك في ملف `src/main/resources/hospital/app.css`.
-- لفّ فتح كل شاشة بـ `showProtected`. خلي استدعاء الصلاحيات موجود داخل خدمات القراءة والكتابة كمان، حتى لو انفتح الكود بطريقة مختلفة. أمثلة داخل الـNavigator وخدمة المواعيد:
+Suggested demonstration
 
-```java
-// زر داخل Navigator، بعد إنشاء خدمة وشاشة المواعيد للفريق
-appointmentsButton.setOnAction(event ->
-        showProtected(Permission.READ_APPOINTMENTS, user -> appointmentsView.create()));
+Administrator — Sign in, create a staff account, and browse the Doctors and Departments directories.
 
-// داخل خدمة المواعيد
-UserAccount actor = session.require(Permission.READ_APPOINTMENTS);
-if (actor.role() == Role.DOCTOR) {
-    // نفّذي SELECT ... WHERE DoctorID = ? ومرري actor.doctorId()
-    // أي فلتر إضافي يضاف باستخدام AND.
-}
-// للأدمن والاستقبال: قائمة المواعيد حسب الفلاتر العادية.
-```
+Receptionist — Find a patient, book an appointment with a doctor, and change its status.
 
-- لما الطبيب يفتح موعد منفرد، اعملي lookup باستخدام `AppointmentID` و`DoctorID = ?` معاً. لما الأدمن أو الاستقبال ينشئ أو يعدّل موعد، استعملي `WRITE_APPOINTMENTS`. حذف الموعد `DELETE_APPOINTMENTS` للأدمن، واحترمي الـFK الخاص بالسجلات الطبية.
-- للمرضى `READ_PATIENTS` للثلاث أدوار، `WRITE_PATIENTS` للأدمن والاستقبال، و`DELETE_PATIENTS` للأدمن. اعرضي للطبيب المعلومات اللي بيحتاجها لرعاية المرضى، واتفقوا على نطاق التصفية حسب سياسة الفريق.
-- كل خدمة أو DAO شغّلي الاستعلامات من خلال `DBConnection.getConnection()` واستخدمي PreparedStatement للمدخلات وtry-with-resources.
+Doctor — Open My Appointments to find the booking, add a medical record for an eligible appointment, and review it in Patient History.
 
-## 5. الربط مع الشخص الثالث
-
-- أنا بجهز عمود `Users.DoctorID` واختيار السجل من واجهة الحسابات. إنتِ بتجهزي CRUD للأطباء والأقسام، وسجل المريض الطبي. عند حذف Doctor مرتبط بحساب، القاعدة بترفض الحذف. الأدمن يقدر يلغي الربط بتحويل دور الحساب قبل حذف سجل الطبيب إذا باقي العلاقات بتسمح.
-- استعملي `READ_DEPARTMENTS` و`READ_DOCTORS` للأدمن والاستقبال، و`MANAGE_DEPARTMENTS` و`MANAGE_DOCTORS` للأدمن.
-- لسجل طبي جديد، جيبي الموعد الفعلي من قاعدة البيانات باستخدام `AppointmentID`. تحققي من ملكيته بدالة `session.requireOwnDoctor(Permission.WRITE_MEDICAL_RECORDS, appointmentDoctorId)`. مرري DoctorID الموجود في **الموعد من القاعدة**. اربطي PatientID وDoctorID بقيم الموعد نفسه. نفّذي الفحص والإدخال في معاملة واحدة مع قفل الموعد أو باستعلام مشروط يفرض الملكية وقت الإدخال.
-- للسجلات القائمة استخدمي `READ_MEDICAL_RECORDS` و`WRITE_MEDICAL_RECORDS`. القرار المبدئي في الكود يعطي الطبيب قراءة وتعديل ضمن سجلاته. طبّقي `WHERE DoctorID = ?` داخل استعلامات الطبيب وقت العرض والبحث والتعديل، وخلي نطاق تاريخ المريض متوافق مع حالات الرعاية اللي بتوثقوها. الحذف `DELETE_MEDICAL_RECORDS` للأدمن. الاستقبال ما إله شاشة سجلات طبية في الإعداد الحالي.
-- خدي مرجع الـSession من التطبيق، بنفس الطريقة مع الشخص الثاني. إنشاء `new Session()` مرة ثانية ما بنقل حساب المستخدم الحالي.
-
-## 6. تجربة الجزء الأول في الميت
-
-| التجربة | المتوقع |
-| --- | --- |
-| تسجيل دخول Admin بكلمة صح | واجهة Administrator وزر Manage users |
-| كلمة مرور غلط أو اسم غير موجود | رسالة Incorrect username or password |
-| إنشاء حساب بنفس Username مرة ثانية | رسالة أن الاسم مستخدم |
-| تعيين Doctor بدون اختيار سجل | رسالة اختيار سجل طبيب |
-| ربط نفس الطبيب بحسابين | رفض من القيد الفريد |
-| إعادة تعيين كلمة المرور | القديمة ترفض والجديدة تعمل |
-| تسجيل دخول Receptionist أو Doctor | يظهر الدور، وزر Manage users مخفي |
-| محاولة استدعاء `accounts.listUsers()` بحساب Receptionist أو Doctor | `SecurityException` من خدمة الحسابات |
-| تعطيل حساب، وبعدها تسجيل دخول فيه | رسالة حساب غير نشط |
-| الضغط على Log out | ترجع شاشة الدخول وتُمسح الجلسة |
-| استدعاء شاشة أو خدمة محمية بعد Logout | رفض الوصول حتى إعادة الدخول |
-
-## 7. ملاحظات لتقرير المشروع
-
-- ملف المساق كان فيه `Users` أصلاً. ضفنا له `DoctorID` كعمود اختياري على مستوى SQL لدعم البيانات القديمة. حساب Doctor الجديد لازم يرتبط بسجل ليقدر يدخل. عمود الربط فريد، والـFK يمنع حذف سجل طبيب مرتبط.
-- المشروع يستخدم BCrypt بكلفة 12 لكل كلمة مرور. الحسابات تنعرض بدون كلمة مرور أو hash. أسماء المستخدمين بطول 1–50 ومحارفها إنجليزية أو أرقام أو نقطة أو شرطة أو شرطة سفلية.
-- صلاحيات الواجهة مبنية على `Permission`، والصلاحيات نفسها تنفحص داخل الخدمة. `Session` ترجع حالة الحساب ودوره الحالي من قاعدة البيانات عند الطلب.
-- إدارة الحسابات تمنع الأدمن من تعطيل حسابه أو إزالة دوره من نفسه. باقي صلاحيات أجزاء الفريق موضحة في الربط أعلاه ويطبّقها صاحب كل خدمة.
+Role access — Sign out and switch roles to verify that the sidebar and available actions match the active account.
