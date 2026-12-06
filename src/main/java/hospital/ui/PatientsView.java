@@ -42,8 +42,10 @@ public class PatientsView extends BorderPane {
         Button searchButton = new Button("Search");
         Button refreshButton = new Button("Refresh");
         Button addButton = new Button("Add Patient");
+        addButton.getStyleClass().add("primary-action");
         Button editButton = new Button("Edit Patient");
         Button deleteButton = new Button("Delete Patient");
+        deleteButton.getStyleClass().add("danger-action");
 
         // Role-based permissions
         var role = session.requireSignedIn().role();
@@ -63,8 +65,8 @@ public class PatientsView extends BorderPane {
         deleteButton.setVisible(canDelete);
         deleteButton.setManaged(canDelete);
 
-        HBox actions = new HBox(
-                10,
+        FlowPane actions = new FlowPane(8, 8);
+        actions.getChildren().addAll(
                 searchField,
                 searchButton,
                 refreshButton,
@@ -210,6 +212,7 @@ public class PatientsView extends BorderPane {
                 ButtonType.YES,
                 ButtonType.NO
         );
+        Navigator.styleDialog(confirmation);
 
         confirmation.setTitle("Confirm deletion");
         confirmation.setHeaderText("Delete Patient");
@@ -251,6 +254,7 @@ public class PatientsView extends BorderPane {
         boolean editing = existing != null;
 
         Dialog<Patient> dialog = new Dialog<>();
+        Navigator.styleDialog(dialog);
 
         dialog.setTitle(
                 editing ? "Edit Patient" : "Add Patient"
@@ -525,6 +529,7 @@ public class PatientsView extends BorderPane {
                 message,
                 ButtonType.OK
         );
+        Navigator.styleDialog(alert);
 
         alert.showAndWait();
     }
@@ -537,6 +542,7 @@ public class PatientsView extends BorderPane {
                         : message,
                 ButtonType.OK
         );
+        Navigator.styleDialog(alert);
 
         alert.showAndWait();
     }

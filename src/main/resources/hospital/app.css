@@ -1,27 +1,27 @@
 /* 01 — Shared palette and window background */
 .root,
 .dialog-pane {
-    hospital-purple: #413074;
-    hospital-muted: #736FA1;
-    hospital-teal: #0FB7B8;
-    hospital-teal-dark: #087678;
-    hospital-paper: #F7F8FA;
-    hospital-lavender: #C5C3EC;
-    hospital-border: #DAD7EB;
-    hospital-ink: #26213F;
-    hospital-mint: #DDF7F5;
-    hospital-error: #A32142;
+    hospital-blue: #0047A1;
+    hospital-muted: #52758C;
+    hospital-teal: #26A69A;
+    hospital-teal-dark: #007C79;
+    hospital-paper: #F3F8FC;
+    hospital-sky: #BFE3F3;
+    hospital-border: #D2E2ED;
+    hospital-ink: #1F2D3D;
+    hospital-mint: #DDF5F2;
+    hospital-error: #9B2639;
 
     -fx-font-family: "System";
     -fx-font-size: 14px;
     -fx-accent: hospital-teal-dark;
     -fx-focus-color: hospital-teal-dark;
-    -fx-faint-focus-color: #0fb7b82b;
+    -fx-faint-focus-color: #26a69a2b;
 }
 
 .root {
     -fx-background-color: linear-gradient(
-            to bottom right, #ECEAFB 0%, #F7F8FA 55%, #E3F7F5 100%
+            to bottom right, #E7F3FA 0%, #F3F8FC 55%, #E3F7F5 100%
     );
 }
 
@@ -34,10 +34,10 @@
     -fx-background-color: white;
     -fx-background-radius: 22;
     -fx-border-color: hospital-teal hospital-border hospital-border hospital-border;
-    -fx-border-width: 5 1 1 1;
+    -fx-border-width: 1;
     -fx-border-radius: 22;
     -fx-padding: 26;
-    -fx-effect: dropshadow(gaussian, #41307430, 28, 0.15, 0, 9);
+    -fx-effect: dropshadow(gaussian, #102D4928, 28, 0.15, 0, 9);
 }
 
 .login-card > .label {
@@ -49,7 +49,7 @@
 }
 
 .heading {
-    -fx-text-fill: hospital-purple;
+    -fx-text-fill: hospital-blue;
     -fx-font-size: 26px;
     -fx-font-weight: bold;
 }
@@ -74,7 +74,7 @@
     -fx-border-color: hospital-border;
     -fx-border-radius: 9;
     -fx-border-width: 1;
-    -fx-text-fill: hospital-purple;
+    -fx-text-fill: hospital-blue;
     -fx-font-weight: bold;
     -fx-padding: 7 11;
     -fx-cursor: hand;
@@ -90,8 +90,8 @@
 }
 
 .button:default {
-    -fx-background-color: hospital-purple;
-    -fx-border-color: hospital-purple;
+    -fx-background-color: hospital-blue;
+    -fx-border-color: hospital-blue;
     -fx-text-fill: white;
 }
 
@@ -108,7 +108,7 @@
 .button:focused,
 .button:default:focused {
     -fx-border-color: hospital-teal;
-    -fx-effect: dropshadow(gaussian, #0fb7b85c, 6, 0.35, 0, 0);
+    -fx-effect: dropshadow(gaussian, #26a69a5c, 6, 0.35, 0, 0);
 }
 
 .button:disabled {
@@ -137,7 +137,7 @@
 .password-field,
 .text-area {
     -fx-text-fill: hospital-ink;
-    -fx-prompt-text-fill: #645E84;
+    -fx-prompt-text-fill: #4D6477;
     -fx-highlight-fill: hospital-teal-dark;
     -fx-highlight-text-fill: white;
 }
@@ -160,7 +160,7 @@
 .combo-box-base:focused,
 .combo-box-base:showing {
     -fx-border-color: hospital-teal-dark;
-    -fx-effect: dropshadow(gaussian, #0fb7b84d, 6, 0.25, 0, 0);
+    -fx-effect: dropshadow(gaussian, #26a69a4d, 6, 0.25, 0, 0);
 }
 
 .text-area .content {
@@ -175,7 +175,7 @@
 }
 
 .combo-box-base > .arrow-button > .arrow {
-    -fx-background-color: hospital-purple;
+    -fx-background-color: hospital-blue;
 }
 
 .date-picker > .text-field {
@@ -191,7 +191,7 @@
 
 .combo-box-popup .list-view {
     -fx-background-color: white;
-    -fx-border-color: hospital-lavender;
+    -fx-border-color: hospital-sky;
 }
 
 .combo-box-popup .list-cell:filled:hover {
@@ -200,27 +200,27 @@
 
 .combo-box-popup .list-cell:filled:selected,
 .combo-box-popup .list-cell:filled:selected:hover {
-    -fx-background-color: hospital-purple;
+    -fx-background-color: hospital-blue;
     -fx-text-fill: white;
 }
 
 .date-picker-popup {
     -fx-background-color: white;
-    -fx-border-color: hospital-lavender;
+    -fx-border-color: hospital-sky;
 }
 
 .date-picker-popup > .month-year-pane {
-    -fx-background-color: #ECEAFB;
+    -fx-background-color: #E7F3FA;
 }
 
 .date-picker-popup .day-cell:hover {
     -fx-background-color: hospital-mint;
-    -fx-text-fill: hospital-purple;
+    -fx-text-fill: hospital-blue;
 }
 
 .date-picker-popup .day-cell.selected,
 .date-picker-popup .day-cell.selected:hover {
-    -fx-background-color: hospital-purple;
+    -fx-background-color: hospital-blue;
     -fx-text-fill: white;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .table-view .column-header-background {
-    -fx-background-color: hospital-purple;
+    -fx-background-color: hospital-blue;
     -fx-background-radius: 9 9 0 0;
     -fx-padding: 2 4;
 }
@@ -281,7 +281,7 @@
 
 .table-view .table-row-cell:filled:selected,
 .table-view .table-row-cell:filled:selected:hover {
-    -fx-background-color: hospital-lavender;
+    -fx-background-color: hospital-sky;
 }
 
 .table-view .table-cell {
@@ -290,11 +290,11 @@
 }
 
 .table-view .table-row-cell:filled:selected .table-cell {
-    -fx-text-fill: hospital-purple;
+    -fx-text-fill: hospital-blue;
 }
 
 .table-view .placeholder .label {
-    -fx-text-fill: #645E84;
+    -fx-text-fill: #4D6477;
     -fx-padding: 12;
 }
 
@@ -304,7 +304,7 @@
 }
 
 .scroll-bar > .thumb {
-    -fx-background-color: hospital-lavender;
+    -fx-background-color: hospital-sky;
     -fx-background-radius: 8;
 }
 
@@ -317,32 +317,31 @@
 }
 
 .dialog-pane > .header-panel {
-    -fx-background-color: #ECEAFB;
+    -fx-background-color: #E7F3FA;
     -fx-border-color: transparent transparent hospital-border transparent;
 }
 
 .dialog-pane > .header-panel .label {
-    -fx-text-fill: hospital-purple;
+    -fx-text-fill: hospital-blue;
     -fx-font-weight: bold;
     -fx-font-size: 16px;
 }
 /* Dashboard sidebar and workspace */
 .dashboard-sidebar {
-    -fx-background-color: linear-gradient(to bottom, #413074, #302457);
+    -fx-background-color: linear-gradient(to bottom, #0047A1, #102D49);
     -fx-padding: 22 12 16 12;
-    -fx-border-color: transparent #736FA1 transparent transparent;
+    -fx-border-color: transparent #52758C transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
 
-.dashboard-sidebar > .sidebar-brand {
-    -fx-text-fill: #F7F8FA;
-    -fx-font-size: 20px;
+.dashboard-sidebar .sidebar-brand {
+    -fx-text-fill: #F3F8FC;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-padding: 0 6 4 6;
 }
 
 .dashboard-sidebar > .sidebar-role {
-    -fx-text-fill: #DED9FA;
+    -fx-text-fill: #D7EDF8;
     -fx-font-size: 12px;
     -fx-padding: 0 6 12 6;
 }
@@ -352,51 +351,179 @@
     -fx-background-radius: 8;
     -fx-border-color: transparent;
     -fx-border-radius: 8;
-    -fx-text-fill: #F7F8FA;
+    -fx-text-fill: #F3F8FC;
     -fx-padding: 9 8;
     -fx-min-height: 40;
 }
 
 .dashboard-sidebar > .sidebar-button:hover {
-    -fx-background-color: #62528C;
-    -fx-border-color: #8F83B4;
+    -fx-background-color: #176383;
+    -fx-border-color: #507F9B;
 }
 
 .dashboard-sidebar > .sidebar-button:pressed {
-    -fx-background-color: #736FA1;
+    -fx-background-color: #52758C;
 }
 
 .dashboard-sidebar > .sidebar-selected,
 .dashboard-sidebar > .sidebar-selected:hover {
-    -fx-background-color: #0FB7B8;
+    -fx-background-color: #26A69A;
     -fx-border-color: transparent;
-    -fx-text-fill: #19243A;
+    -fx-text-fill: #082C39;
 }
 
 .dashboard-sidebar > .sidebar-button:focused {
-    -fx-border-color: #F7F8FA;
+    -fx-border-color: #F3F8FC;
 }
 
 .dashboard-sidebar > .sidebar-logout {
-    -fx-border-color: #8F83B4;
+    -fx-border-color: #507F9B;
 }
 
 .dashboard-workspace,
 .dashboard-workspace > .viewport {
-    -fx-background-color: #F7F8FA;
+    -fx-background-color: #F3F8FC;
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
 
 .dashboard-overview {
     -fx-padding: 32;
-    -fx-background-color: linear-gradient(to bottom right, #ECEAFB, #F7F8FA, #DDF7F5);
+    -fx-background-color: linear-gradient(to bottom right, #E7F3FA, #F3F8FC, #DDF5F2);
 }
 
-.dashboard-overview > .dashboard-role {
-    -fx-background-color: #DDF7F5;
+.dashboard-role {
+    -fx-background-color: #DDF5F2;
     -fx-background-radius: 8;
     -fx-text-fill: #145A60;
     -fx-font-weight: bold;
     -fx-padding: 6 10;
+}
+
+/* Medical identity and sign-in */
+.login-layout {
+    -fx-background-color: #eaf5fb;
+}
+
+.login-hero {
+    -fx-padding: 22;
+    -fx-background-color: #102D49;
+    -fx-background-image: url("hospital-exterior.png");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.login-identity {
+    -fx-background-color: rgba(12, 42, 65, 0.88);
+    -fx-background-radius: 14;
+    -fx-padding: 14 20;
+}
+
+.login-brand {
+    -fx-text-fill: white;
+    -fx-font-size: 29px;
+    -fx-font-weight: bold;
+}
+
+.medical-mark {
+    -fx-background-color: #007C79;
+    -fx-background-radius: 9;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-alignment: center;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+}
+
+.login-form {
+    -fx-padding: 22;
+    -fx-background-color: linear-gradient(to bottom right, #E4F4FC, #F8FBFD 60%, #DDF5F2);
+}
+
+.login-card > .muted-text,
+.muted-text {
+    -fx-text-fill: #4D6477;
+    -fx-font-weight: normal;
+}
+
+.login-card > .muted-text {
+    -fx-padding: 0 0 10 0;
+}
+
+/* Dashboard and section shortcuts */
+.overview-banner {
+    -fx-padding: 24;
+    -fx-background-color: linear-gradient(to right, white, #E2F3FA);
+    -fx-background-radius: 16;
+    -fx-border-color: #D2E2ED;
+    -fx-border-radius: 16;
+}
+
+.section-heading {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.shortcut {
+    -fx-alignment: center-left;
+    -fx-min-width: 205;
+    -fx-padding: 16;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.shortcut-title {
+    -fx-text-fill: #0047A1;
+    -fx-font-size: 16px;
+}
+
+/* Table actions and appointment status */
+.button.primary-action {
+    -fx-background-color: #007C79;
+    -fx-border-color: #007C79;
+    -fx-text-fill: white;
+}
+
+.button.primary-action:hover {
+    -fx-background-color: #006561;
+}
+
+.button.primary-action:pressed {
+    -fx-background-color: #00514E;
+}
+
+.button.danger-action {
+    -fx-background-color: #FFF4F4;
+    -fx-border-color: #F0C8CD;
+    -fx-text-fill: #9B2639;
+}
+
+.button.danger-action:hover {
+    -fx-background-color: #FDE1E4;
+}
+
+.status-badge {
+    -fx-background-color: #DBEDFF;
+    -fx-background-radius: 8;
+    -fx-padding: 3 8;
+    -fx-text-fill: #00478A;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.status-completed {
+    -fx-background-color: #DDF4E6;
+    -fx-text-fill: #17643C;
+}
+
+.status-cancelled {
+    -fx-background-color: #FCE2E5;
+    -fx-text-fill: #902438;
+}
+
+.status-pending {
+    -fx-background-color: #FFF2D5;
+    -fx-text-fill: #75520A;
 }
