@@ -56,6 +56,7 @@ final class UsersView {
         Button back = button("Dashboard", navigation::showDashboard);
         Button logout = button("Log out", navigation::showLogin);
         Button create = button("Create account", () -> execute(() -> editAccount(null)));
+        create.getStyleClass().add("primary-action");
         Button role = button("Assign role", () -> execute(() -> editAccount(selected())));
         Button reset = button("Reset password", () -> resetPassword(selected()));
         Button active = button("Activate / deactivate", () -> changeActive(selected()));
@@ -118,6 +119,7 @@ final class UsersView {
         String action = target.active() ? "Deactivate" : "Activate";
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
                 action + " account " + target.username() + "?", ButtonType.OK, ButtonType.CANCEL);
+        Navigator.styleDialog(confirmation);
         confirmation.initOwner(stage);
         confirmation.setHeaderText(null);
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
@@ -135,7 +137,7 @@ final class UsersView {
         Label error = new Label();
         error.setWrapText(true);
         error.getStyleClass().add("error");
-        dialog.getDialogPane().getStylesheets().addAll(stage.getScene().getStylesheets());
+        Navigator.styleDialog(dialog);
         dialog.getDialogPane().setContent(new VBox(8, form, error));
         ButtonType saveButton = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButton, ButtonType.CANCEL);

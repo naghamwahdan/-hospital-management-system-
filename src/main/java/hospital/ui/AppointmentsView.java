@@ -57,9 +57,11 @@ public class AppointmentsView extends BorderPane {
         Button search = new Button("Search");
         Button refresh = new Button("Refresh");
         Button add = new Button("Add Appointment");
+        add.getStyleClass().add("primary-action");
         Button edit = new Button("Edit Appointment");
         Button status = new Button("Change Status");
         Button delete = new Button("Delete Appointment");
+        delete.getStyleClass().add("danger-action");
 
         var role = session.requireSignedIn().role();
 
@@ -81,8 +83,8 @@ public class AppointmentsView extends BorderPane {
         delete.setVisible(canDelete);
         delete.setManaged(canDelete);
 
-        HBox actions = new HBox(
-                10,
+        FlowPane actions = new FlowPane(8, 8);
+        actions.getChildren().addAll(
                 searchField,
                 search,
                 refresh,
@@ -91,8 +93,6 @@ public class AppointmentsView extends BorderPane {
                 status,
                 delete
         );
-
-        actions.setFillHeight(true);
 
         VBox header = new VBox(15, title, actions);
         header.setPadding(new Insets(0, 0, 15, 0));
@@ -134,7 +134,33 @@ public class AppointmentsView extends BorderPane {
 
         addColumn("Reason", Appointment::getReason);
 
-        addColumn("Status", Appointment::getStatus);
+        TableColumn<Appointment, String> status = new TableColumn<>("Status");
+        status.setPrefWidth(112);
+        status.setCellValueFactory(row -> new javafx.beans.property.ReadOnlyStringWrapper(
+                row.getValue().getStatus()));
+        status.setCellFactory(column -> new javafx.scene.control.TableCell<Appointment, String>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                badge.setText(item);
+                badge.getStyleClass().setAll("label", "status-badge");
+                switch (item.toLowerCase(java.util.Locale.ROOT)) {
+                    case "completed" -> badge.getStyleClass().add("status-completed");
+                    case "cancelled", "canceled" -> badge.getStyleClass().add("status-cancelled");
+                    case "pending" -> badge.getStyleClass().add("status-pending");
+                    default -> { }
+                }
+                setGraphic(badge);
+            }
+        });
+        table.getColumns().add(status);
 
         table.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
@@ -254,6 +280,7 @@ public class AppointmentsView extends BorderPane {
                         "Cancelled"
                 );
 
+        Navigator.styleDialog(dialog);
         dialog.setTitle("Change Status");
         dialog.setHeaderText("Update appointment status");
         dialog.setContentText("New status:");
@@ -299,6 +326,7 @@ public class AppointmentsView extends BorderPane {
                 ButtonType.YES,
                 ButtonType.NO
         );
+        Navigator.styleDialog(confirm);
 
         confirm.setHeaderText("Confirm deletion");
 
@@ -334,6 +362,7 @@ public class AppointmentsView extends BorderPane {
         boolean editing = existing != null;
 
         Dialog<ButtonType> dialog = new Dialog<>();
+        Navigator.styleDialog(dialog);
 
         dialog.setTitle(
                 editing
@@ -622,20 +651,24 @@ public class AppointmentsView extends BorderPane {
     }
     // Information message
     private void showInfo(String message) {
-        new Alert(
+        Alert alert = new Alert(
                 Alert.AlertType.INFORMATION,
                 message,
                 ButtonType.OK
-        ).showAndWait();
+        );
+        Navigator.styleDialog(alert);
+        alert.showAndWait();
     }
     // Error message
     private void showError(String message) {
-        new Alert(
+        Alert alert = new Alert(
                 Alert.AlertType.ERROR,
                 message == null
                         ? "Unexpected error."
                         : message,
                 ButtonType.OK
-        ).showAndWait();
+        );
+        Navigator.styleDialog(alert);
+        alert.showAndWait();
     }
 }
