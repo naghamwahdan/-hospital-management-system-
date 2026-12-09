@@ -1,4 +1,4 @@
-/* 01 — Shared palette and window background */
+/* 01 â€” Shared palette and window background */
 .root,
 .dialog-pane {
     hospital-blue: #0047A1;
@@ -29,7 +29,7 @@
     -fx-text-fill: hospital-ink;
 }
 
-/* 02 — Login and dashboard headings */
+/* 02 â€” Login and dashboard headings */
 .login-card {
     -fx-background-color: white;
     -fx-background-radius: 22;
@@ -66,7 +66,7 @@
     -fx-font-weight: bold;
 }
 
-/* 03 — Buttons across the dashboard and management screens */
+/* 03 â€” Buttons across the dashboard and management screens */
 .button {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -120,7 +120,7 @@
     -fx-padding: 10 16;
 }
 
-/* 04 — Search, password fields, forms and filters */
+/* 04 â€” Search, password fields, forms and filters */
 .text-field,
 .password-field,
 .text-area,
@@ -224,7 +224,7 @@
     -fx-text-fill: white;
 }
 
-/* 05 — Users, patients and appointments tables */
+/* 05 â€” Users, patients and appointments tables */
 .table-view {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -298,7 +298,7 @@
     -fx-padding: 12;
 }
 
-/* 06 — Scrollbars and dialogs that load this stylesheet */
+/* 06 â€” Scrollbars and dialogs that load this stylesheet */
 .scroll-bar {
     -fx-background-color: hospital-paper;
 }
@@ -427,14 +427,12 @@
 }
 
 .medical-mark {
-    -fx-background-color: #007C79;
+    -fx-background-color: white;
     -fx-background-radius: 9;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 23px;
-    -fx-alignment: center;
     -fx-min-width: 34;
     -fx-min-height: 34;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
 }
 
 .login-form {
@@ -527,3 +525,5 @@
     -fx-background-color: #FFF2D5;
     -fx-text-fill: #75520A;
 }
+
+

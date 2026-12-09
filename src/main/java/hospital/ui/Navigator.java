@@ -8,6 +8,9 @@ import hospital.doctor.MyAppointmentsView;
 import hospital.medical.MedicalRecordsView;
 import hospital.medical.PatientHistoryView;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -34,6 +37,9 @@ public final class Navigator {
         Parent create(UserAccount user) throws SQLException;
     }
 
+    private static final Image HOSPITAL_LOGO = new Image(
+            Navigator.class.getResource("/hospital/hospital-logo.jpg").toExternalForm());
+
     private final Stage stage;
     private final Session session;
     private final AccountService accounts;
@@ -47,6 +53,7 @@ public final class Navigator {
         scene = new Scene(new StackPane(), 1120, 670);
         scene.getStylesheets().add(Navigator.class.getResource("/hospital/app.css").toExternalForm());
         stage.setScene(scene);
+        stage.getIcons().add(HOSPITAL_LOGO);
         stage.setTitle("Hospital Management");
     }
 
@@ -112,7 +119,12 @@ public final class Navigator {
             Label role = new Label(user.role().toString());
             role.getStyleClass().add("dashboard-role");
 
-            VBox banner = new VBox(10, medicalMark(), title, role);
+            VBox welcome = new VBox(10, medicalMark(), title, role);
+            welcome.setAlignment(Pos.CENTER_LEFT);
+            welcome.setMinWidth(0);
+            HBox.setHgrow(welcome, Priority.ALWAYS);
+            HBox banner = new HBox(welcome);
+            banner.setAlignment(Pos.CENTER_LEFT);
             banner.getStyleClass().add("overview-banner");
             FlowPane shortcuts = new FlowPane(14, 14);
             if (Permission.READ_PATIENTS.allows(user.role())) {
@@ -165,7 +177,7 @@ public final class Navigator {
     }
 
     public void showDoctors() {
-        showProtected(Permission.READ_DOCTORS, user -> DirectoryView.doctors());
+        showProtected(Permission.READ_DOCTORS, user -> DirectoryView.doctors(accounts, Permission.MANAGE_DOCTORS.allows(user.role()), this::showDoctors));
     }
 
     public void showDepartments() {
@@ -309,10 +321,18 @@ public final class Navigator {
     }
 
 
-    private static Label medicalMark() {
-        Label mark = new Label("+");
-        mark.getStyleClass().add("medical-mark");
-        return mark;
+    private static StackPane medicalMark() {
+        ImageView icon = new ImageView(HOSPITAL_LOGO);
+        icon.setViewport(new Rectangle2D(
+                HOSPITAL_LOGO.getWidth() * 0.15, HOSPITAL_LOGO.getHeight() * 0.15,
+                HOSPITAL_LOGO.getWidth() * 0.70, HOSPITAL_LOGO.getHeight() * 0.70));
+        icon.setFitWidth(28);
+        icon.setFitHeight(28);
+        icon.setPreserveRatio(true);
+        StackPane badge = new StackPane(icon);
+        badge.getStyleClass().add("medical-mark");
+        badge.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        return badge;
     }
 
     private static Button shortcut(String title, String description, Runnable action) {

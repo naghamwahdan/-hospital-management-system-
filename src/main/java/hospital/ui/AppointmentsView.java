@@ -469,7 +469,7 @@ public class AppointmentsView extends BorderPane {
         form.addRow(2, new Label("Date:"), date);
         form.addRow(3, new Label("Time:"), time);
         form.addRow(4, new Label("Reason:"), reason);
-        form.addRow(5, new Label("Status:"), status);
+        form.addRow(5, new Label("Status:"), editing ? status : new Label("Scheduled"));
 
         dialog.getDialogPane().setContent(form);
 

@@ -94,6 +94,9 @@ public class AppointmentService {
 
         session.require(Permission.WRITE_APPOINTMENTS);
 
+        if (appointment != null) {
+            appointment.setStatus("Scheduled");
+        }
         validateAppointment(appointment);
 
         if (!appointment.getAppointmentDate()
@@ -105,12 +108,11 @@ public class AppointmentService {
         }
 
         // Prevent double booking
-        if (!"Cancelled".equals(appointment.getStatus()) &&
-                appointmentDAO.hasAppointmentConflict(
-                        appointment.getDoctorId(),
-                        appointment.getAppointmentDate(),
-                        0
-                )) {
+        if (appointmentDAO.hasAppointmentConflict(
+                appointment.getDoctorId(),
+                appointment.getAppointmentDate(),
+                0
+        )) {
 
             throw new IllegalArgumentException(
                     "Doctor already has an appointment at this time."

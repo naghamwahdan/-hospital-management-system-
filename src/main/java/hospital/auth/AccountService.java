@@ -2,10 +2,13 @@ package hospital.auth;
 
 import hospital.DBConnection;
 
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import static hospital.auth.Permission.MANAGE_DOCTORS;
 import static hospital.auth.Permission.MANAGE_USERS;
 
 public final class AccountService {
@@ -65,18 +68,189 @@ public final class AccountService {
             throws SQLException {
         session.require(MANAGE_USERS);
         String name = fullName == null ? "" : fullName.strip();
-        String login = username == null ? "" : username.strip();
-        if (!login.matches("[A-Za-z0-9._-]{1,50}")) {
-            throw new IllegalArgumentException("Username must be 1–50 letters, numbers, dots, underscores or hyphens.");
-        }
+        String login = validateUsername(username);
         if (name.isEmpty() || name.codePointCount(0, name.length()) > 120) {
             throw new IllegalArgumentException("Enter a full name of 1–120 characters.");
         }
         validateRole(role, doctorId);
+        try (var connection = DBConnection.getConnection()) {
+            insertAccount(connection, login, name, Passwords.hash(password), role, doctorId);
+        }
+    }
+
+    public record DepartmentChoice(int id, String name) {
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    public List<DepartmentChoice> listDepartmentChoices() throws SQLException {
+        session.require(MANAGE_DOCTORS);
+        try (var connection = DBConnection.getConnection();
+             var statement = connection.prepareStatement(
+                     "SELECT DepartmentID, DepartmentName FROM Department ORDER BY DepartmentName");
+             var result = statement.executeQuery()) {
+            List<DepartmentChoice> departments = new ArrayList<>();
+            while (result.next()) {
+                departments.add(new DepartmentChoice(result.getInt(1), result.getString(2)));
+            }
+            return departments;
+        }
+    }
+
+    public void createDoctor(String firstName, String lastName, String specialization,
+                             String phone, String email, int departmentId,
+                             String username, String password) throws SQLException {
+        session.require(MANAGE_DOCTORS);
+        session.require(MANAGE_USERS);
+        String first = validateDoctorField(firstName, "First name", 50, true);
+        String last = validateDoctorField(lastName, "Last name", 50, true);
+        String specialty = validateDoctorField(specialization, "Specialization", 100, true);
+        String contact = validateDoctorField(phone, "Phone", 25, false);
+        String address = validateDoctorEmail(email);
+        if (departmentId < 1) {
+            throw new IllegalArgumentException("Select a department.");
+        }
+        String login = validateUsername(username);
+        String hash = Passwords.hash(password);
+
+        try (var connection = DBConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (var statement = connection.prepareStatement("""
+                    INSERT INTO Doctor (FirstName, LastName, Specialization, Phone, Email, DepartmentID)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """, Statement.RETURN_GENERATED_KEYS)) {
+                statement.setString(1, first);
+                statement.setString(2, last);
+                statement.setString(3, specialty);
+                statement.setString(4, contact);
+                statement.setString(5, address);
+                statement.setInt(6, departmentId);
+                statement.executeUpdate();
+                try (var keys = statement.getGeneratedKeys()) {
+                    if (!keys.next()) {
+                        throw new SQLException("Doctor ID was not generated.");
+                    }
+                    insertAccount(connection, login, first + " " + last, hash, Role.DOCTOR, keys.getInt(1));
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException failure) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+                throw failure;
+            }
+        }
+    }
+
+    public record DoctorProfile(String firstName, String lastName, String specialization,
+                                String phone, String email, int departmentId) {}
+
+    public DoctorProfile getDoctor(int doctorId) throws SQLException {
+        session.require(MANAGE_DOCTORS);
+        try (var connection = DBConnection.getConnection();
+             var statement = connection.prepareStatement("""
+                     SELECT FirstName, LastName, Specialization, Phone, Email, DepartmentID
+                     FROM Doctor WHERE DoctorID = ?
+                     """)) {
+            statement.setInt(1, doctorId);
+            try (var row = statement.executeQuery()) {
+                if (!row.next()) {
+                    throw new IllegalArgumentException("This doctor no longer exists.");
+                }
+                return new DoctorProfile(row.getString(1), row.getString(2), row.getString(3),
+                        row.getString(4), row.getString(5), row.getInt(6));
+            }
+        }
+    }
+
+    public void updateDoctor(int doctorId, DoctorProfile profile) throws SQLException {
+        session.require(MANAGE_DOCTORS);
+        String first = validateDoctorField(profile.firstName(), "First name", 50, true);
+        String last = validateDoctorField(profile.lastName(), "Last name", 50, true);
+        String specialty = validateDoctorField(profile.specialization(), "Specialization", 100, true);
+        String phone = validateDoctorField(profile.phone(), "Phone", 25, false);
+        String email = validateDoctorEmail(profile.email());
+        if (profile.departmentId() < 1) {
+            throw new IllegalArgumentException("Select a department.");
+        }
         UserRepository.update("""
+                UPDATE Doctor d LEFT JOIN Users u ON u.DoctorID = d.DoctorID
+                SET d.FirstName = ?, d.LastName = ?, d.Specialization = ?, d.Phone = ?,
+                    d.Email = ?, d.DepartmentID = ?, u.FullName = ?
+                WHERE d.DoctorID = ?
+                """, first, last, specialty, phone, email, profile.departmentId(),
+                first + " " + last, doctorId);
+    }
+
+    public void deleteDoctor(int doctorId) throws SQLException {
+        session.require(MANAGE_DOCTORS);
+        session.require(MANAGE_USERS);
+        try (var connection = DBConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (var account = connection.prepareStatement("DELETE FROM Users WHERE DoctorID = ? AND Role = ?");
+                 var doctor = connection.prepareStatement("DELETE FROM Doctor WHERE DoctorID = ?")) {
+                account.setInt(1, doctorId);
+                account.setString(2, Role.DOCTOR.toString());
+                account.executeUpdate();
+                doctor.setInt(1, doctorId);
+                if (doctor.executeUpdate() == 0) {
+                    throw new IllegalArgumentException("This doctor no longer exists.");
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException failure) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+                throw failure;
+            }
+        }
+    }
+
+    private static String validateDoctorEmail(String email) {
+        String address = validateDoctorField(email, "Email", 120, false);
+        if (address != null && !address.matches(
+                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new IllegalArgumentException("Please enter a valid email address.");
+        }
+        return address;
+    }
+
+    private static void insertAccount(Connection connection, String login, String name,
+                                      String hash, Role role, Integer doctorId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
                 INSERT INTO Users (Username, FullName, PasswordHash, Role, DoctorID)
                 VALUES (?, ?, ?, ?, ?)
-                """, login, name, Passwords.hash(password), role.toString(), doctorId);
+                """)) {
+            statement.setString(1, login);
+            statement.setString(2, name);
+            statement.setString(3, hash);
+            statement.setString(4, role.toString());
+            statement.setObject(5, doctorId, java.sql.Types.INTEGER);
+            statement.executeUpdate();
+        }
+    }
+
+    private static String validateUsername(String username) {
+        String login = username == null ? "" : username.strip();
+        if (!login.matches("[A-Za-z0-9._-]{1,50}")) {
+            throw new IllegalArgumentException("Username must be 1–50 letters, numbers, dots, underscores or hyphens.");
+        }
+        return login;
+    }
+
+    private static String validateDoctorField(String value, String label, int limit, boolean required) {
+        String text = value == null ? "" : value.strip();
+        if ((required && text.isEmpty()) || text.codePointCount(0, text.length()) > limit) {
+            throw new IllegalArgumentException(label + (required ? " is required and must be at most "
+                    : " must be at most ") + limit + " characters.");
+        }
+        return text.isEmpty() ? null : text;
     }
 
     public void setRole(int userId, Role role, Integer doctorId) throws SQLException {
