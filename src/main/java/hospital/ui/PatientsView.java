@@ -35,7 +35,7 @@ public class PatientsView extends BorderPane {
         );
 
         searchField.setPromptText(
-                "Search by name, ID or phone..."
+                "Name, ID, phone, gender or blood type"
         );
         searchField.setPrefWidth(280);
 
