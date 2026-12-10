@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import hospital.auth.Permission;
+import hospital.auth.Role;
 import hospital.auth.UserAccount;
 import hospital.ui.Navigator;
 
@@ -47,7 +48,11 @@ public class MedicalRecordsView {
 
     public Parent create() throws SQLException {
 
-        if (user.doctorId() == null) {
+        if (!Permission.READ_MEDICAL_RECORDS.allows(user.role())) {
+            throw new SecurityException("You do not have permission to view medical records.");
+        }
+        boolean readOnly = user.role() == Role.ADMINISTRATOR;
+        if (!readOnly && user.doctorId() == null) {
             throw new SecurityException(
                     "No doctor is linked to this account.");
         }
@@ -56,7 +61,7 @@ public class MedicalRecordsView {
         title.getStyleClass().add("heading");
 
         Label doctorName =
-                new Label("Doctor: " + user.fullName());
+                new Label(readOnly ? "Read-only access" : "Doctor: " + user.fullName());
 
         TextField search = new TextField();
         search.setPromptText("Search by patient or diagnosis...");
@@ -139,8 +144,7 @@ public class MedicalRecordsView {
         FilteredList<MedicalRecord> filteredRecords =
                 new FilteredList<>(
                         FXCollections.observableArrayList(
-                                repository.findByDoctorId(
-                                        user.doctorId())),
+                                readOnly ? repository.findAll() : repository.findByDoctorId(user.doctorId())),
                         record -> true
                 );
 
@@ -173,38 +177,26 @@ public class MedicalRecordsView {
                         navigator, currentUser).create()
         ));
 
-        Button add = new Button("Add Record");
-        Button edit = new Button("Edit Record");
+        HBox buttons = new HBox(10, back, refresh, search);
+        if (Permission.WRITE_MEDICAL_RECORDS.allows(user.role())) {
+            Button add = new Button("Add Record");
+            Button edit = new Button("Edit Record");
+            edit.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
 
-        add.setDisable(
-                !Permission.WRITE_MEDICAL_RECORDS.allows(user.role()));
-
-        edit.disableProperty().bind(
-                table.getSelectionModel().selectedItemProperty().isNull()
-                        .or(new javafx.beans.property.SimpleBooleanProperty(
-                                !Permission.WRITE_MEDICAL_RECORDS.allows(user.role())))
-        );
-
-        add.setOnAction(event -> navigator.showProtected(
-                Permission.WRITE_MEDICAL_RECORDS,
-                currentUser -> {
-                    addRecord(currentUser);
-                    return new MedicalRecordsView(
-                            navigator, currentUser).create();
-                }
-        ));
-
-        edit.setOnAction(event -> navigator.showProtected(
-                Permission.WRITE_MEDICAL_RECORDS,
-                currentUser -> {
-                    editRecord(currentUser);
-                    return new MedicalRecordsView(
-                            navigator, currentUser).create();
-                }
-        ));
-
-        HBox buttons = new HBox(
-                10, back, refresh, add, edit, search);
+            add.setOnAction(event -> navigator.showProtected(
+                    Permission.WRITE_MEDICAL_RECORDS,
+                    currentUser -> {
+                        addRecord(currentUser);
+                        return new MedicalRecordsView(navigator, currentUser).create();
+                    }));
+            edit.setOnAction(event -> navigator.showProtected(
+                    Permission.WRITE_MEDICAL_RECORDS,
+                    currentUser -> {
+                        editRecord(currentUser);
+                        return new MedicalRecordsView(navigator, currentUser).create();
+                    }));
+            buttons.getChildren().addAll(2, List.of(add, edit));
+        }
 
         VBox page = new VBox(
                 15, title, doctorName, buttons, table);
