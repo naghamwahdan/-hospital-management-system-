@@ -13,6 +13,14 @@ public class MedicalRecordRepository {
     public List<MedicalRecord> findByDoctorId(int doctorId)
             throws SQLException {
 
+        return findRecords(doctorId);
+    }
+
+    List<MedicalRecord> findAll() throws SQLException {
+        return findRecords(null);
+    }
+
+    private List<MedicalRecord> findRecords(Integer doctorId) throws SQLException {
         List<MedicalRecord> records = new ArrayList<>();
 
         String sql = """
@@ -20,14 +28,15 @@ public class MedicalRecordRepository {
                 CONCAT(p.FirstName, ' ', p.LastName) AS PatientName
                 FROM MedicalRecord m
                 JOIN Patient p ON m.PatientID = p.PatientID
-                WHERE m.DoctorID = ?
-                ORDER BY m.RecordDate DESC
-                """;
+                """ + (doctorId == null ? "" : "WHERE m.DoctorID = ? ")
+                + "ORDER BY m.RecordDate DESC, m.RecordID DESC";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setInt(1, doctorId);
+            if (doctorId != null) {
+                statement.setInt(1, doctorId);
+            }
 
             try (ResultSet rs = statement.executeQuery()) {
 
