@@ -146,6 +146,16 @@ public final class Navigator {
                         shortcut("Medical Records", "Open your clinical records", this::showMedicalRecords),
                         shortcut("Patient History", "Review your patients’ records", this::showPatientHistory));
             }
+
+            if (user.role() == Role.ADMINISTRATOR) {
+                shortcuts.getChildren().add(
+                        shortcut(
+                                "Medical Records",
+                                "View patient medical records",
+                                this::showMedicalRecords
+                        )
+                );
+            }
             if (MANAGE_USERS.allows(user.role())) {
                 shortcuts.getChildren().add(shortcut("Users", "Open account management", this::showUsers));
             }
@@ -291,6 +301,16 @@ public final class Navigator {
             menu.getChildren().add(sidebarButton("Doctors", currentSection == Permission.READ_DOCTORS,
                     this::showDoctors));
         }
+        if (user.role() == Role.ADMINISTRATOR) {
+            menu.getChildren().add(
+                    sidebarButton(
+                            "Medical Records",
+                            !history && currentSection == Permission.READ_MEDICAL_RECORDS,
+                            this::showMedicalRecords
+                    )
+            );
+        }
+
         if (Permission.READ_DEPARTMENTS.allows(user.role())) {
             menu.getChildren().add(sidebarButton("Departments", currentSection == Permission.READ_DEPARTMENTS,
                     this::showDepartments));
