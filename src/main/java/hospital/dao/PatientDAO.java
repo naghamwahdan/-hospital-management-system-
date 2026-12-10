@@ -4,6 +4,7 @@ import hospital.model.Patient;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class PatientDAO {
     // Convert a database row into a Patient object.
@@ -33,23 +34,32 @@ public class PatientDAO {
         }
         return patients;
     }
-    // Search patients by name, phone, or ID.
+    // Search patients by name, phone, ID, gender, or blood type.
     public List<Patient> searchPatients(String keyword)
             throws SQLException {
-        String sql = """
-                SELECT * FROM Patient
-                WHERE FirstName LIKE ?
-                   OR LastName LIKE ?
-                   OR Phone LIKE ?
-                   OR CAST(PatientID AS CHAR) LIKE ?
-                ORDER BY PatientID
+        String term = keyword.trim();
+        String exactMatch = switch (term.toUpperCase(Locale.ROOT)) {
+            case "MALE", "FEMALE", "OTHER" -> "UPPER(Gender) = ?";
+            case "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" -> "UPPER(BloodType) = ?";
+            default -> null;
+        };
+        String condition = exactMatch != null ? exactMatch : """
+                FirstName LIKE ?
+                OR LastName LIKE ?
+                OR Phone LIKE ?
+                OR CAST(PatientID AS CHAR) LIKE ?
                 """;
+        String sql = "SELECT * FROM Patient WHERE " + condition + " ORDER BY PatientID";
         List<Patient> patients = new ArrayList<>();
-        String search = "%" + keyword.trim() + "%";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            for (int i = 1; i <= 4; i++) {
-                ps.setString(i, search);
+            if (exactMatch != null) {
+                ps.setString(1, term.toUpperCase(Locale.ROOT));
+            } else {
+                String search = "%" + term + "%";
+                for (int i = 1; i <= 4; i++) {
+                    ps.setString(i, search);
+                }
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
